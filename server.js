@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
-import rateLimit from "express-rate-limit";
+import { globalLimiter, strictAiLimiter } from "./src/middleware/rateLimiter.js";
 import { initDb } from "./src/config/db.js";
 import authRoutes from "./src/routes/authRoutes.js";
 import interviewRoutes from "./src/routes/interviewRoutes.js";
@@ -33,29 +33,7 @@ const corsOptions = {
 app.use(cors(corsOptions));
 app.use(express.json());
 
-// 2. Global Rate Limiting (100 requests per 15 mins per IP)
-const globalLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 100,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    status: 429,
-    message: "Too many requests from this IP. Please try again after 15 minutes."
-  }
-});
 
-// 3. Strict Rate Limiter for Auth & AI Submission (20 requests per 15 mins per IP)
-const strictAiLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  max: 20,
-  standardHeaders: true,
-  legacyHeaders: false,
-  message: {
-    status: 429,
-    message: "Rate limit exceeded for AI evaluations or authentication. Please try again after 15 minutes."
-  }
-});
 
 // Apply global rate limiting to all /api routes
 app.use("/api", globalLimiter);
